@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>紅藍筆・抓重點練習室 — 115 會考數學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBFAF7;
+    --paper-card:#FFFFFF;
+    --ink:#20201D;
+    --ink-soft:#5A5852;
+    --red:#D23A3A;
+    --red-deep:#B02525;
+    --red-wash:#FBE7E7;
+    --blue:#1E5FB4;
+    --blue-deep:#164a8f;
+    --blue-wash:#E6EEF9;
+    --mark:#FCE38A;
+    --grid:#EAE7DF;
+    --line:#E2DFD6;
+    --ok:#2E7D52;
+    --ok-wash:#E4F1EA;
+    --shadow:0 1px 2px rgba(30,28,22,.05),0 10px 30px rgba(30,28,22,.06);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    color:var(--ink);
+    background:
+      linear-gradient(var(--grid) 1px,transparent 1px) 0 0/26px 26px,
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/26px 26px,
+      var(--paper);
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  .hand{font-family:"Ma Shan Zheng",cursive;font-weight:400;}
+  .wrap{max-width:860px;margin:0 auto;padding:22px 18px 90px;}
+
+  /* ---------- header ---------- */
+  header.top{margin-bottom:20px;}
+  .kicker{font-size:.78rem;letter-spacing:.32em;color:var(--red);font-weight:700;margin-bottom:6px;}
+  h1.title{
+    font-size:2.05rem;font-weight:900;line-height:1.2;margin:0 0 8px;letter-spacing:.01em;
+  }
+  h1.title .pen-r{color:var(--red);} h1.title .pen-b{color:var(--blue);}
+  .sub{color:var(--ink-soft);font-size:.98rem;max-width:600px;}
+  .sub b{color:var(--ink);}
+
+  /* method / SOP card */
+  .method{
+    margin-top:18px;background:var(--paper-card);border:1px solid var(--line);
+    border-radius:16px;box-shadow:var(--shadow);overflow:hidden;
+  }
+  .method-head{
+    display:flex;align-items:center;gap:10px;padding:14px 18px;
+    border-bottom:1px dashed var(--line);
+  }
+  .method-head .dot{width:10px;height:10px;border-radius:50%;background:var(--red);}
+  .method-head h2{font-size:1.02rem;margin:0;font-weight:700;}
+  .method-head .note{margin-left:auto;font-size:.82rem;color:var(--ink-soft);}
+  .sop{display:grid;grid-template-columns:repeat(4,1fr);gap:0;}
+  .sop .step{
+    padding:16px 14px;border-right:1px dashed var(--line);position:relative;
+  }
+  .sop .step:last-child{border-right:none;}
+  .sop .num{
+    font-weight:900;font-size:1.5rem;color:var(--red);line-height:1;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .sop .st-name{font-weight:700;margin-top:6px;font-size:.98rem;}
+  .sop .st-desc{font-size:.82rem;color:var(--ink-soft);margin-top:2px;}
+  .pen-legend{display:flex;gap:16px;flex-wrap:wrap;padding:12px 18px;background:#faf8f2;border-top:1px dashed var(--line);font-size:.86rem;}
+  .pen-legend .lg{display:flex;align-items:center;gap:8px;}
+  .pen-chip{width:22px;height:8px;border-radius:6px;}
+  .pen-chip.r{background:var(--red);} .pen-chip.b{background:var(--blue);}
+
+  /* progress + nav */
+  .progress-bar{display:flex;align-items:center;gap:12px;margin:22px 2px 12px;}
+  .progress-track{flex:1;height:9px;border-radius:20px;background:#ECE8DE;overflow:hidden;}
+  .progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--ok),#3ba873);transition:width .4s ease;}
+  .progress-label{font-size:.82rem;color:var(--ink-soft);white-space:nowrap;}
+
+  .nav{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:7px;
+    background:var(--paper-card);border:1px solid var(--line);border-radius:14px;
+    padding:12px;box-shadow:var(--shadow);
+  }
+  .nav button{
+    aspect-ratio:1/1;border:1px solid var(--line);border-radius:9px;background:#fff;
+    font-family:inherit;font-weight:700;font-size:.9rem;color:var(--ink);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:transform .08s,border-color .15s;
+    padding:0;
+  }
+  .nav button.wide{aspect-ratio:auto;padding:6px 4px;font-size:.78rem;grid-column:span 2;}
+  .nav button:hover{transform:translateY(-1px);border-color:var(--ink-soft);}
+  .nav button.current{outline:2.5px solid var(--red);outline-offset:1px;border-color:var(--red);}
+  .nav button.correct{background:var(--ok-wash);border-color:#9fd0b6;color:var(--ok);}
+  .nav button.wrong{background:var(--blue-wash);border-color:#a8c3e6;color:var(--blue);}
+  .nav .navtool{grid-column:1/-1;display:flex;gap:8px;margin-top:2px;}
+  .nav .navtool button{aspect-ratio:auto;flex:1;padding:8px;font-size:.82rem;font-weight:500;color:var(--ink-soft);}
+
+  /* ---------- question card ---------- */
+  .qcard{
+    margin-top:22px;background:var(--paper-card);border:1px solid var(--line);
+    border-radius:18px;box-shadow:var(--shadow);overflow:hidden;
+  }
+  .q-head{display:flex;align-items:center;gap:10px;padding:15px 20px 8px;flex-wrap:wrap;}
+  .q-badge{
+    font-weight:900;color:#fff;background:var(--ink);border-radius:9px;
+    padding:4px 11px;font-size:.92rem;letter-spacing:.02em;
+  }
+  .q-badge.free{background:var(--red-deep);}
+  .q-tag{font-size:.78rem;color:var(--ink-soft);background:#f2efe7;padding:3px 10px;border-radius:20px;}
+  .q-tag.hard{background:var(--red-wash);color:var(--red-deep);}
+
+  /* the exam paper with red margin line */
+  .exam{
+    margin:6px 18px 4px;padding:16px 18px 16px 26px;position:relative;
+    background:
+      linear-gradient(var(--grid) 1px,transparent 1px) 0 2px/100% 30px,
+      #fffdf8;
+    border:1px solid #ece7da;border-radius:10px;
+    font-size:1.06rem;line-height:2.05;
+  }
+  .exam:before{content:"";position:absolute;left:14px;top:0;bottom:0;width:2px;background:#eab8b8;}
+  .exam .seg{transition:background .3s,box-shadow .3s,color .2s;padding:1px 0;border-radius:3px;}
+  /* red-pen target: underline */
+  .exam.reveal-1 .seg.target{
+    color:var(--red-deep);font-weight:700;
+    box-shadow:inset 0 -8px 0 rgba(210,58,58,.16);
+  }
+  /* red-pen keys: highlighter + circle */
+  .exam.reveal-2 .seg.key{
+    background:linear-gradient(180deg,transparent 55%,var(--mark) 55%);
+    box-shadow:0 0 0 1.5px rgba(210,58,58,.35);border-radius:6px;padding:1px 4px;font-weight:500;
+  }
+  .exam table.qt{border-collapse:collapse;margin:8px 0;font-size:.92rem;background:#fff;}
+  .exam table.qt th,.exam table.qt td{border:1px solid #cfc9ba;padding:4px 12px;text-align:center;}
+  .exam table.qt th{background:#f3efe6;font-weight:700;}
+  .exam .strike-col,.exam .strike-row{position:relative;}
+  .fig{display:block;margin:12px auto 4px;max-width:100%;}
+
+  /* ---------- red-pen SOP steps ---------- */
+  .sop-run{padding:6px 18px 4px;}
+  .steps-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 4px;}
+  .sbtn{
+    border:1.5px solid var(--red);background:#fff;color:var(--red-deep);
+    border-radius:12px;padding:10px 6px;font-family:inherit;font-weight:700;font-size:.86rem;
+    cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:all .15s;
+  }
+  .sbtn .n{font-size:1.15rem;font-weight:900;}
+  .sbtn:hover{background:var(--red-wash);}
+  .sbtn.done{background:var(--red);color:#fff;}
+  .sbtn:disabled{opacity:.45;cursor:not-allowed;border-color:#ddd;color:#aaa;}
+
+  .reveal-box{
+    margin:10px 0;padding:0;max-height:0;overflow:hidden;opacity:0;
+    transition:max-height .4s ease,opacity .3s ease,padding .3s;
+    border-left:3px solid var(--red);background:var(--red-wash);border-radius:0 10px 10px 0;
+  }
+  .reveal-box.show{max-height:700px;opacity:1;padding:12px 16px;margin:10px 0;}
+  .reveal-box .rb-label{font-size:.76rem;font-weight:700;color:var(--red-deep);letter-spacing:.06em;margin-bottom:4px;}
+  .reveal-box .rb-body{font-size:.98rem;color:var(--ink);}
+  .reveal-box.plain{border-left-color:#c98a2a;background:#fbf3e2;}
+  .reveal-box.plain .rb-label{color:#a4701f;}
+  .reveal-box.plain .rb-body{font-family:"Ma Shan Zheng",cursive;font-size:1.3rem;line-height:1.6;color:#6b4a12;}
+  .reveal-box.calc{border-left-color:var(--ink);background:#f4f2ec;}
+  .reveal-box.calc .rb-label{color:var(--ink);}
+  .reveal-box ol{margin:4px 0 0;padding-left:20px;} .reveal-box li{margin:3px 0;}
+
+  /* ---------- answer options ---------- */
+  .opts{padding:8px 18px 4px;display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .opt{
+    display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;
+    padding:11px 14px;background:#fff;cursor:pointer;font-size:1rem;transition:all .12s;font-family:inherit;text-align:left;
+  }
+  .opt .lab{font-weight:900;color:var(--ink-soft);width:22px;flex:none;}
+  .opt:hover:not(.locked){border-color:var(--ink-soft);transform:translateY(-1px);}
+  .opt.locked{cursor:default;}
+  .opt.chosen-correct{border-color:var(--ok);background:var(--ok-wash);}
+  .opt.chosen-correct .lab{color:var(--ok);}
+  .opt.chosen-wrong{border-color:var(--red);background:var(--red-wash);}
+  .opt.chosen-wrong .lab{color:var(--red);}
+  .opt.is-answer{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok);}
+  .opt.is-answer .lab{color:var(--ok);}
+  .free-reveal{padding:8px 18px;}
+  .free-btn{width:100%;border:1.5px solid var(--red);background:#fff;color:var(--red-deep);border-radius:12px;padding:12px;font-family:inherit;font-weight:700;cursor:pointer;font-size:.95rem;}
+  .free-btn:hover{background:var(--red-wash);}
+
+  /* ---------- blue-pen review ---------- */
+  .review{
+    margin:12px 18px 18px;border-radius:14px;overflow:hidden;border:1.5px solid var(--blue);
+    background:var(--blue-wash);max-height:0;opacity:0;transition:max-height .5s ease,opacity .3s;
+  }
+  .review.show{max-height:1600px;opacity:1;}
+  .review-head{display:flex;align-items:center;gap:9px;padding:12px 16px;background:var(--blue);color:#fff;}
+  .review-head .pen{font-size:1.1rem;}
+  .review-head h3{margin:0;font-size:1rem;font-weight:700;}
+  .review-head .verdict{margin-left:auto;font-weight:700;font-size:.9rem;padding:3px 12px;border-radius:20px;background:rgba(255,255,255,.2);}
+  .review-body{padding:14px 16px 16px;}
+  .rv-block{margin-bottom:14px;}
+  .rv-block:last-child{margin-bottom:0;}
+  .rv-title{font-size:.8rem;font-weight:700;color:var(--blue-deep);letter-spacing:.05em;margin-bottom:5px;display:flex;align-items:center;gap:6px;}
+  .rv-title .bar{width:3px;height:14px;background:var(--blue);border-radius:2px;}
+  .rv-text{font-size:.97rem;color:var(--ink);}
+  .rv-text.correct-answer{font-weight:700;}
+  .rv-text.correct-answer b{color:var(--ok);font-size:1.05rem;}
+  .traps{display:flex;flex-direction:column;gap:6px;}
+  .trap{display:flex;gap:9px;font-size:.93rem;background:#fff;border:1px solid #cddaf0;border-radius:9px;padding:8px 11px;}
+  .trap .tl{font-weight:900;color:var(--red);flex:none;}
+  .point-box{
+    background:#fff;border:1.5px dashed var(--blue);border-radius:11px;padding:12px 14px;
+    display:flex;gap:10px;align-items:flex-start;
+  }
+  .point-box .star{color:var(--blue);font-size:1.15rem;flex:none;line-height:1.4;}
+  .point-box .pt{font-family:"Ma Shan Zheng",cursive;font-size:1.28rem;line-height:1.55;color:var(--blue-deep);}
+
+  .qfoot{display:flex;gap:10px;padding:0 18px 18px;}
+  .qfoot button{flex:1;border-radius:12px;padding:12px;font-family:inherit;font-weight:700;cursor:pointer;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-size:.95rem;transition:all .12s;}
+  .qfoot button.primary{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .qfoot button:hover{transform:translateY(-1px);}
+  .qfoot button:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+
+  /* notebook modal */
+  .overlay{position:fixed;inset:0;background:rgba(30,28,22,.45);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:50;overflow:auto;}
+  .overlay.show{display:flex;}
+  .notebook{background:var(--paper-card);border-radius:18px;max-width:640px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;}
+  .nb-head{display:flex;align-items:center;gap:10px;padding:16px 20px;background:var(--blue);color:#fff;}
+  .nb-head h2{margin:0;font-size:1.1rem;flex:1;}
+  .nb-head button{background:rgba(255,255,255,.2);border:none;color:#fff;width:32px;height:32px;border-radius:8px;font-size:1.1rem;cursor:pointer;}
+  .nb-body{padding:16px 20px 22px;max-height:70vh;overflow:auto;}
+  .nb-empty{text-align:center;color:var(--ink-soft);padding:30px 10px;}
+  .nb-empty .big{font-size:1.5rem;font-weight:900;color:var(--ok);margin-bottom:6px;}
+  .nb-item{border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:0 10px 10px 0;padding:11px 14px;margin-bottom:10px;cursor:pointer;transition:background .12s;}
+  .nb-item:hover{background:var(--blue-wash);}
+  .nb-item .nbq{font-weight:700;font-size:.95rem;}
+  .nb-item .nbp{font-size:.85rem;color:var(--ink-soft);margin-top:3px;}
+
+  .foot-note{text-align:center;color:var(--ink-soft);font-size:.8rem;margin-top:28px;line-height:1.7;}
+
+  @media(max-width:640px){
+    .wrap{padding:16px 12px 80px;}
+    h1.title{font-size:1.6rem;}
+    .sop{grid-template-columns:1fr 1fr;}
+    .sop .step:nth-child(2){border-right:none;}
+    .sop .step:nth-child(1),.sop .step:nth-child(2){border-bottom:1px dashed var(--line);}
+    .steps-row{grid-template-columns:1fr 1fr;}
+    .opts{grid-template-columns:1fr;}
+    .exam{font-size:1rem;margin:6px 12px;}
+    .review,.qfoot,.opts,.sop-run{margin-left:0;margin-right:0;padding-left:12px;padding-right:12px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="kicker">115 會考數學 · 抓重點訓練</div>
+    <h1 class="title"><span class="pen-r">紅筆</span>解題 · <span class="pen-b">藍筆</span>檢討<br>抓重點練習室</h1>
+    <p class="sub">每一題都用<b>一模一樣的四個步驟</b>拆解。不用先看懂整個故事，只要像闖關一樣，把<b>問號</b>和<b>關鍵字</b>一個一個圈出來。紅筆負責攻題，藍筆負責搞懂為什麼。給品頤的專屬固定 SOP。</p>
+
+    <div class="method">
+      <div class="method-head">
+        <span class="dot"></span>
+        <h2>固定解題 SOP（每題都一樣）</h2>
+        <span class="note">熟練後，看到題目大腦會自動跑這四步</span>
+      </div>
+      <div class="sop">
+        <div class="step"><span class="num">①</span><div class="st-name">找問號</div><div class="st-desc">跳到最後，先鎖定「到底在問什麼」</div></div>
+        <div class="step"><span class="num">②</span><div class="st-name">圈關鍵字</div><div class="st-desc">往回圈出條件、限制、除了、只有</div></div>
+        <div class="step"><span class="num">③</span><div class="st-name">換句話說</div><div class="st-desc">用自己一句話講出這題在幹嘛</div></div>
+        <div class="step"><span class="num">④</span><div class="st-name">動手算</div><div class="st-desc">刪掉不要的，算剩下的</div></div>
+      </div>
+      <div class="pen-legend">
+        <div class="lg"><span class="pen-chip r"></span><b style="color:var(--red-deep)">紅筆</b>：攻題時圈問號、圈關鍵字</div>
+        <div class="lg"><span class="pen-chip b"></span><b style="color:var(--blue-deep)">藍筆</b>：對完答案，寫下「錯在哪、重點是什麼」</div>
+      </div>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-track"><div class="progress-fill" id="pfill"></div></div>
+      <div class="progress-label" id="plabel">完成 0 / 27</div>
+    </div>
+
+    <div class="nav" id="nav"></div>
+  </header>
+
+  <main id="stage"></main>
+
+  <p class="foot-note">
+    練習口訣：<b style="color:var(--red-deep)">找問號 → 圈關鍵字 → 換句話說 → 動手算</b><br>
+    答錯不可怕，那是「藍筆時間」— 搞懂為什麼想錯，比多寫十題更有用。
+  </p>
+</div>
+
+<!-- notebook overlay -->
+<div class="overlay" id="overlay">
+  <div class="notebook">
+    <div class="nb-head">
+      <span style="font-size:1.2rem">📓</span>
+      <h2>藍筆錯題本</h2>
+      <button onclick="closeNotebook()">✕</button>
+    </div>
+    <div class="nb-body" id="nbBody"></div>
+  </div>
+</div>
+
+<script>
+/* ============ 115 會考數學 · 全 27 題拆解資料 ============ */
+/* seg role: normal / target(問號) / key(關鍵字) */
+const S=(t,r)=>({t,r:r||"normal"});
+const Q=[
+{id:1,label:"1",type:"mc",tag:"計算・短",
+ stem:[S("解二元一次聯立方程式 "),S("x+2y=5、2x−2y=1","key"),S("，"),S("求 x 值為何","target"),S("？")],
+ ask:"求 x 的值。",
+ keys:"兩個方程式擺在一起，要消掉其中一個字母。",
+ plain:"把兩式合起來，消掉 y，就剩 x。",
+ calc:["兩式相加：(x+2y)+(2x−2y)=5+1","3x=6 → x=2"],
+ opts:{A:"−4",B:"−2",C:"2",D:"4"},ans:"C",
+ why:"兩式相加剛好把 +2y 和 −2y 消掉，3x=6，得 x=2。",
+ traps:{A:"符號處理錯，把消去做反了。",B:"只解了一條式子或算錯。",D:"把 3x=6 誤算成 3x=12。"},
+ point:"看到聯立就問自己：相加還是相減能消掉一個字母？這題 +2y、−2y，相加最快。"},
+
+{id:2,label:"2",type:"mc",tag:"圖形觀念・短",
+ stem:[S("直角柱 ABCDEF 的底面為"),S("正三角形","key"),S("。"),S("∠ABC、∠BCF 各幾度","target"),S("？")],
+ fig:`<svg class="fig" width="180" height="150" viewBox="0 0 180 150"><g fill="none" stroke="#20201D" stroke-width="1.6"><polygon points="35,30 120,20 80,55" fill="#f3efe6"/><line x1="35" y1="30" x2="35" y2="110"/><line x1="120" y1="20" x2="120" y2="100"/><line x1="80" y1="55" x2="80" y2="135"/><polygon points="35,110 120,100 80,135" fill="#fffdf8"/></g><text x="24" y="26" font-size="12">A</text><text x="124" y="18" font-size="12">C</text><text x="86" y="54" font-size="12">B</text><text x="20" y="122" font-size="12">D</text><text x="124" y="104" font-size="12">F</text><text x="84" y="148" font-size="12">E</text></svg>`,
+ ask:"∠ABC 和 ∠BCF 分別是幾度。",
+ keys:"「直角柱」＝側面垂直底面；底面是「正三角形」。",
+ plain:"一個角在底面三角形上，一個角是底邊和直立側邊的夾角。",
+ calc:["∠ABC 在正三角形底面上 → 每個角都是 60°","∠BCF：BC 是底邊、CF 是直立的側稜","直角柱側稜垂直底面 → ∠BCF = 90°"],
+ opts:{A:"∠ABC=90°, ∠BCF=90°",B:"∠ABC=60°, ∠BCF=60°",C:"∠ABC=90°, ∠BCF=60°",D:"∠ABC=60°, ∠BCF=90°"},ans:"D",
+ why:"正三角形每個角 60°，所以 ∠ABC=60°；直角柱側稜垂直底面，底邊與側稜夾 90°，所以 ∠BCF=90°。",
+ traps:{A:"把底面的角誤當成 90°。",B:"把側稜的角也當成 60°。",C:"兩個角對調了。"},
+ point:"「直角柱」三個字＝側面垂直底面。底面的角看形狀（正三角形＝60°），底邊配側邊的角一定 90°。"},
+
+{id:3,label:"3",type:"mc",tag:"根式・短",
+ stem:[S("若 √504 的最簡根式為 a√b，"),S("求 a+b 之值","target")],
+ ask:"把 √504 化成最簡根式後，a+b 是多少。",
+ keys:"「最簡根式」＝把根號裡最大的完全平方數拆出來。",
+ plain:"看 504 裡藏了哪個完全平方數，開出來。",
+ calc:["504 = 4×126 = 4×9×14 = 36×14","√504 = √36 × √14 = 6√14","a=6、b=14 → a+b = 20"],
+ opts:{A:"13",B:"19",C:"20",D:"50"},ans:"C",
+ why:"504=36×14，36 開根號變 6，所以 √504=6√14，a+b=6+14=20。",
+ traps:{A:"完全平方數沒拆到最大（例如只拆出 4）。",B:"分解質因數時算錯。",D:"把數字亂加。"},
+ point:"化最簡根式＝拆出「最大的完全平方數」。504=36×14，36→6 拿到根號外。"},
+
+{id:4,label:"4",type:"mc",tag:"機率・中",
+ stem:[S("甲袋球 2、3、4；乙袋球 3、4、5，各抽一球。"),S("兩球數字和最可能是多少","target"),S("？")],
+ ask:"兩球加起來的和，哪個數字出現機率最大。",
+ keys:"每顆球機會相等 → 把所有組合的「和」列出來數次數。",
+ plain:"把 3×3=9 種組合的和全寫出來，看哪個和最常出現。",
+ calc:["2+:5,6,7｜3+:6,7,8｜4+:7,8,9","和=5(1)、6(2)、7(3)、8(2)、9(1)","和=7 出現 3 次，最多"],
+ opts:{A:"6",B:"7",C:"8",D:"9"},ans:"B",
+ why:"9 種組合中，和為 7 的有 (2,5)(3,4)(4,3) 共 3 種，出現最多次。",
+ traps:{A:"6 只出現 2 次。",C:"8 只出現 2 次。",D:"9 只出現 1 次。"},
+ point:"「機率最大」＝出現次數最多。乖乖把 3×3=9 種和全列出來數，不要用猜的。"},
+
+{id:5,label:"5",type:"mc",tag:"估算・短",
+ stem:[S("算式 "),S("2.45×98.7 −(−0.55)×98.7","key"),S(" 的值，"),S("介於哪兩數之間","target"),S("？")],
+ ask:"這個算式的值落在哪個範圍。",
+ keys:"兩項都有「×98.7」→ 提公因數；還有「負負得正」。",
+ plain:"兩項都有 98.7，先把它提出來，剩下的相加。",
+ calc:["= 98.7×(2.45 + 0.55)  ← −(−0.55)=+0.55","= 98.7×3 = 296.1","落在 250 ~ 300 之間"],
+ opts:{A:"150,200",B:"200,250",C:"250,300",D:"300,350"},ans:"C",
+ why:"提出 98.7 後為 98.7×(2.45+0.55)=98.7×3=296.1，介於 250 和 300。",
+ traps:{A:"沒提公因數硬乘，估算失誤。",B:"忘了 −(−0.55) 要變加。",D:"把 3 估太大。"},
+ point:"看到重複的 ×98.7，先「提公因數」。負號兩個變加：2.45+0.55=3，一秒解決。"},
+
+{id:6,label:"6",type:"mc",tag:"表格・中",
+ stem:[S("文旦分小/中/大果 × 良/優/特級（見表）。"),S("被分成『良級』或『大果』的不要，其餘做禮盒","key"),S("，"),S("禮盒共幾公斤","target"),S("？")],
+ table:true,
+ ask:"包裝成禮盒販售的文旦共多少公斤。",
+ keys:"「良級或大果都不要」→ 良級整欄刪掉、大果整列刪掉，剩下的加起來。",
+ plain:"在表格上直接畫掉『良級』那一欄和『大果』那一列，圈剩下的相加。",
+ calc:["刪掉「良級」整欄、刪掉「大果」整列","剩下：180+270+100+80","= 630"],
+ opts:{A:"620",B:"630",C:"700",D:"720"},ans:"B",
+ why:"刪掉良級欄和大果列後，剩優級與特級的小果、中果：180+270+100+80=630。",
+ traps:{A:"少刪或多刪一格。",C:"只刪了一項。",D:"沒刪，直接用總合計 800 附近。"},
+ point:"「良級或大果都不要」→ 在表格上直接畫掉那一欄＋那一列，圈剩下的加起來。眼睛跟著筆走。"},
+
+{id:7,label:"7",type:"mc",tag:"多項式・短",
+ stem:[S("(4x²−3x−5) ÷ (x+2)，"),S("商式與餘式兩者之和","target"),S("為何？")],
+ ask:"做完除法後，把商式和餘式加起來。",
+ keys:"要的是「商＋餘」兩個相加，不是只算商。",
+ plain:"做長除法得到商和餘數，最後兩個加在一起。",
+ calc:["4x²−3x−5 = (x+2)(4x−11) + 17","商式 = 4x−11，餘式 = 17","相加：(4x−11)+17 = 4x+6"],
+ opts:{A:"4x+6",B:"4x+10",C:"−7x−5",D:"−11x−1"},ans:"A",
+ why:"商式 4x−11、餘式 17，相加 (4x−11)+17=4x+6。",
+ traps:{B:"餘式算錯（例如算成 21）。",C:"除法過程算錯。",D:"係數處理錯誤。"},
+ point:"題目要「商＋餘」兩個相加，千萬別只算到商就停筆。"},
+
+{id:8,label:"8",type:"mc",tag:"科學記號・中",
+ stem:[S("培養皿細菌均勻分布，"),S("面積越大細菌越多","key"),S("。甲 4.4×10⁵、乙 7.3×10⁶、丙 5.4×10⁷。"),S("丁區可能是多少","target"),S("？")],
+ ask:"丁區域的細菌數可能是哪個值。",
+ keys:"「均勻分布」→ 細菌數和圓面積成正比；要看圖比丁的圈圈大小。",
+ plain:"越大越多、成正比。看圖上丁的大小排在誰和誰中間，就選對應的數量級。",
+ calc:["均勻分布 → 細菌數 ∝ 圓面積","圖中丁的大小介於乙、丙之間","數量介於 7.3×10⁶ 與 5.4×10⁷ → 1.7×10⁷"],
+ opts:{A:"1.7×10⁵",B:"1.7×10⁶",C:"1.7×10⁷",D:"1.7×10⁸"},ans:"C",
+ note:"這題一定要看圖：丁的圓圈畫在乙和丙中間，所以數量介於兩者之間。",
+ why:"細菌均勻分布，數量和面積成正比。丁的面積介於乙、丙之間，數量就介於 7.3×10⁶ 和 5.4×10⁷，即 1.7×10⁷。",
+ traps:{A:"比甲(4.4×10⁵)還小，太小。",B:"約等於乙的等級，偏小。",D:"比丙(5.4×10⁷)還大，太大。"},
+ point:"均勻分布＝越大越多、成正比。先在圖上比出丁「排第幾大」，再挑對應的數量級（10 的幾次方）。"},
+
+{id:9,label:"9",type:"mc",tag:"一元二次・短",
+ stem:[S("2x(x+7)−10(x+7)=0 兩根 a、b 且 "),S("a>b","key"),S("，"),S("求 a+2b","target")],
+ ask:"解出兩根後，算 a+2b（a 是比較大的根）。",
+ keys:"兩項都有 (x+7) → 提公因式；還有 a>b 要對號入座。",
+ plain:"把 (x+7) 當公因式提出來，因式分解求兩根。",
+ calc:["提 (x+7)：(x+7)(2x−10)=0","x=−7 或 x=5","a>b → a=5、b=−7","a+2b = 5+2×(−7) = −9"],
+ opts:{A:"−13",B:"−9",C:"−4",D:"−3"},ans:"B",
+ why:"提公因式得 (x+7)(2x−10)=0，兩根 5 與 −7；a>b 故 a=5,b=−7，a+2b=−9。",
+ traps:{A:"把 a、b 大小搞反（a=−7,b=5）。",C:"因式分解算錯。",D:"代入時符號錯。"},
+ point:"看到兩項都有 (x+7)，直接把它當公因式提出來，比展開快十倍。a>b 記得對號入座別搞反。"},
+
+{id:10,label:"10",type:"mc",tag:"應用・長魔王",
+ stem:[S("買書滿1100折200。哥哥書原價720（自己不能折），妹妹書不到1100。"),S("一起買折200，依原價比分攤，哥哥分攤600","key"),S("。"),S("妹妹書原價多少","target"),S("？")],
+ ask:"妹妹要買的書，原價是多少元。",
+ keys:"依「原價比」分攤「折後總額」；哥哥那份＝600。",
+ plain:"設妹妹原價 s。折後總額=720+s−200，哥哥按 720:(720+s) 的比例分攤，等於600。",
+ calc:["折後總額 = 720+s−200 = 520+s","哥哥分攤 = 720/(720+s) ×(520+s) = 600","720(520+s)=600(720+s)","374400+720s=432000+600s → 120s=57600","s = 480"],
+ opts:{A:"360",B:"380",C:"460",D:"480"},ans:"D",
+ why:"折後總額 520+s，哥哥依原價比分攤 720/(720+s)×(520+s)=600，解得 s=480。",
+ traps:{A:"忘了先扣掉 200 折扣。",B:"比例列反。",C:"把 600 直接當成某段原價。"},
+ point:"「依原價比分攤折後金額」→ 先算折後總額(520+s)，再乘哥哥的比。列式：哥哥的比 × 折後總額 = 600。"},
+
+{id:11,label:"11",type:"mc",tag:"數線・中",
+ stem:[S("數線上 P(a+b) 最左、A(a) 中、B(b) 右。"),S("點 Q(b−a) 的位置","target"),S("在哪？")],
+ fig:`<svg class="fig" width="320" height="70" viewBox="0 0 320 70"><line x1="20" y1="40" x2="300" y2="40" stroke="#20201D" stroke-width="1.6" marker-end="url(#ah)"/><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#20201D"/></marker></defs><g font-size="12"><circle cx="60" cy="40" r="3"/><text x="52" y="30">P</text><text x="46" y="60" fill="#5A5852">a+b</text><circle cx="150" cy="40" r="3"/><text x="146" y="30">A</text><text x="146" y="60" fill="#5A5852">a</text><circle cx="240" cy="40" r="3"/><text x="236" y="30">B</text><text x="236" y="60" fill="#5A5852">b</text></g></svg>`,
+ ask:"Q(b−a) 會落在數線的哪個位置。",
+ keys:"由圖 P<A<B（a+b<a<b）→ 推出 a<b<0。",
+ plain:"從圖看出 a、b 都是負數且 a<b<0，直接代具體數字進去試 Q。",
+ calc:["由圖 a+b<a<b → 得 a<b<0","代例：a=−3、b=−1","Q=b−a=−1−(−3)=2","2 在 B(−1) 的右邊"],
+ opts:{A:"在 B 的右邊",B:"介於 A、B 之間",C:"介於 P、A 之間",D:"在 P 的左邊"},ans:"A",
+ why:"由圖推得 a<b<0；代 a=−3,b=−1，Q=b−a=2 為正，落在 B 右邊。",
+ traps:{B:"沒算出 Q 是正數。",C:"方向判斷相反。",D:"以為負得更多。"},
+ point:"數線抽象題→直接「代具體數字」進去試（挑符合圖的 a=−3、b=−1），比純推理不容易錯。"},
+
+{id:12,label:"12",type:"mc",tag:"全等・中",
+ stem:[S("△ABC 邊上有 D、E、F。"),S("BE=AF、∠BED=∠AFC、ED=FC","key"),S("。AB=15、AC=9、BC=16，"),S("四邊形 ADEF 周長","target"),S("？")],
+ fig:`<svg class="fig" width="260" height="150" viewBox="0 0 260 150"><g fill="none" stroke="#20201D" stroke-width="1.5"><polygon points="200,15 30,120 230,120"/><line x1="200" y1="15" x2="105" y2="120"/><line x1="200" y1="15" x2="140" y2="120"/><line x1="90" y1="63" x2="105" y2="120"/><line x1="200" y1="15" x2="230" y2="120"/></g><g font-size="12"><text x="200" y="10">A</text><text x="18" y="126">B</text><text x="234" y="126">C</text><text x="86" y="60">D</text><text x="100" y="135">E</text><text x="140" y="135">F</text></g><g font-size="11" fill="#B02525"><text x="130" y="55">15</text><text x="228" y="70">9</text><text x="120" y="135">16</text></g></svg>`,
+ ask:"四邊形 ADEF 的周長。",
+ keys:"兩邊＋夾角相等（BE=AF、夾角相等、ED=FC）→ SAS 全等訊號。",
+ plain:"△BED≅△AFC，把相等的邊互相抵換，周長剛好湊掉一堆。",
+ calc:["△BED≅△AFC (SAS)","對應 BD=AC=9 → AD=AB−BD=15−9=6","周長=AD+DE+EF+FA","DE=FC、FA=BE，EF=16−BE−FC","=6+FC+(16−BE−FC)+BE = 6+16 = 22"],
+ opts:{A:"20",B:"22",C:"24",D:"25"},ans:"B",
+ why:"由 SAS 得 △BED≅△AFC，BD=AC=9 → AD=6；代入周長，DE、FA、EF 的部分互相抵消，周長=AD+BC=6+16=22。",
+ traps:{A:"AD 算錯。",C:"算 EF 時漏減。",D:"把某段長度重複算。"},
+ point:"看到「兩邊＋夾角對應相等」＝SAS 全等訊號。全等後把相等的邊互相抵消，周長常變成「AD＋一整條邊」。"},
+
+{id:13,label:"13",type:"mc",tag:"直線方程式・短",
+ stem:[S("直線 L "),S("平行 x 軸","key"),S("、過 (−3,−1)，"),S("L 的方程式","target"),S("？")],
+ ask:"求這條水平線的方程式。",
+ keys:"「平行 x 軸」＝水平線＝ y 等於一個定值。",
+ plain:"平行 x 軸就是躺平的線，y 一直是同一個數。",
+ calc:["平行 x 軸 → 方程式為 y=定值","通過點的 y 坐標是 −1","L：y = −1"],
+ opts:{A:"x=−3",B:"y=−3",C:"x=−1",D:"y=−1"},ans:"D",
+ why:"平行 x 軸的線是 y=常數；通過 (−3,−1)，y 坐標為 −1，故 y=−1。",
+ traps:{A:"平行 y 軸才是 x=常數。",B:"y 值取成 x 坐標。",C:"x、y 全搞混。"},
+ point:"平行 x 軸 → y=定值；平行 y 軸 → x=定值。口訣：「平行誰，另一個字母＝定值」。"},
+
+{id:14,label:"14",type:"mc",tag:"二次函數・中",
+ stem:[S("y=−(x+5)²−20。甲說有點 y=−15、乙說有點 y=25。"),S("誰正確","target"),S("？")],
+ ask:"判斷甲、乙兩人的說法誰對誰錯。",
+ keys:"負號 → 開口向下 → 頂點 y=−20 是「最大值」。",
+ plain:"開口向下，最高點的 y 是 −20，所有 y 都 ≤ −20。",
+ calc:["頂點 (−5,−20)，負號→開口向下→最大值 −20","所以 y 只能 ≤ −20","−15>−20 不可能；25 更不可能","甲、乙都錯"],
+ opts:{A:"甲乙皆正確",B:"甲乙皆錯誤",C:"甲正確乙錯誤",D:"甲錯誤乙正確"},ans:"B",
+ why:"開口向下，最大值為 −20，圖形上不存在 y 大於 −20 的點，故甲(−15)、乙(25)皆錯。",
+ traps:{A:"沒注意開口向下。",C:"誤以為 −15 可以。",D:"判斷相反。"},
+ point:"y=−(x+5)²−20：負號＝開口向下＝有最高點，最高就是 −20，比 −20 大的 y 都不存在。"},
+
+{id:15,label:"15",type:"mc",tag:"多邊形・難",hard:true,
+ stem:[S("正六邊形 ABCDEF 與正 n 邊形。G、E、H、I 是正n邊形連續四頂點，"),S("F 在 GE 上、C、D、H、I 共線","key"),S("。"),S("求 n","target")],
+ fig:`<svg class="fig" width="210" height="160" viewBox="0 0 210 160"><g fill="none" stroke="#20201D" stroke-width="1.4"><polygon points="110,40 140,55 140,90 110,105 80,90 80,55" fill="#f3efe6"/></g><g fill="none" stroke="#1E5FB4" stroke-width="1.3" stroke-dasharray="3 3"><path d="M80,90 L60,120 L95,150 L150,140"/></g><g font-size="11"><text x="112" y="36">A</text><text x="142" y="55">B</text><text x="144" y="94">C</text><text x="108" y="118">D</text><text x="66" y="94">E</text><text x="70" y="55">F</text></g><text x="150" y="140" font-size="11" fill="#1E5FB4">n邊形</text></svg>`,
+ ask:"正 n 邊形的 n 是多少（偏難）。",
+ keys:"F 在 GE 上（EF 與邊 EG 同向）、H、I 落在 CD 這條直線上。",
+ plain:"用「邊每轉一次＝一個外角」追方向，讓正n邊形的邊 HI 剛好對上 CD 這條線。",
+ calc:["正六邊形外角 60°、內角 120°","從 GE→EH→HI 每轉一個外角 360/n","以座標追方向並代入『H、I 在 CD 線上』","解得每個外角 30° → n=360/30=12","檢查：正12邊形內角150°，H、I 剛好落在 CD 直線上 ✓"],
+ opts:{A:"8",B:"10",C:"12",D:"15"},ans:"C",
+ note:"這題偏難，重點是學會「用外角追邊的方向」的方法，不是硬背答案。",
+ why:"正六邊形外角60°；設正n邊形外角 360/n，沿邊追方向讓 HI 與 CD 共線，計算得外角 30°，n=12（正12邊形內角150°）。",
+ traps:{A:"外角算錯（當成 45°）。",B:"方向轉的次數算錯。",D:"內外角混用。"},
+ point:"正多邊形難題→用「外角＝每次轉的角度」追邊的方向。把條件（哪兩邊平行/共線）翻成「總共轉了幾度」。"},
+
+{id:16,label:"16",type:"mc",tag:"幾何角度・中",
+ stem:[S("直角△ABC，∠ABC=90°，"),S("D 是 AC 中點","key"),S("，E 在 BD 上，AE 平分∠BAC，∠C=40°。"),S("∠AEB","target"),S("=？")],
+ fig:`<svg class="fig" width="230" height="150" viewBox="0 0 230 150"><g fill="none" stroke="#20201D" stroke-width="1.5"><polygon points="30,20 30,130 210,130"/><line x1="30" y1="20" x2="210" y2="130"/><line x1="30" y1="130" x2="120" y2="75"/><line x1="30" y1="20" x2="80" y2="105"/></g><g font-size="12"><text x="20" y="18">A</text><text x="18" y="140">B</text><text x="212" y="140">C</text><text x="124" y="72">D</text><text x="82" y="118">E</text></g></svg>`,
+ ask:"求 ∠AEB 的度數。",
+ keys:"「AC 中點 D」＋直角三角形→斜邊中點到三頂點等距，冒出等腰。",
+ plain:"直角三角形斜邊中點 D 到三個頂點一樣遠 → 生出等腰三角形，再配角平分線。",
+ calc:["∠BAC=180−90−40=50° → 角平分 ∠BAE=25°","D 是斜邊中點 → DA=DB → △ABD 等腰 → ∠ABD=∠BAD=50°","△ABE：∠AEB=180−25−50 = 105°"],
+ opts:{A:"105",B:"110",C:"115",D:"120"},ans:"A",
+ why:"∠BAC=50°→∠BAE=25°；D為斜邊中點使 DA=DB，∠ABD=50°；△ABE 內角和得 ∠AEB=180−25−50=105°。",
+ traps:{B:"角平分角算成 30°。",C:"∠ABE 用成別的值。",D:"沒用到斜邊中點性質。"},
+ point:"「直角三角形斜邊中點」是超強暗示→到三頂點等距，馬上生出等腰三角形。角平分線就把角切一半。"},
+
+{id:17,label:"17",type:"mc",tag:"等比・中",
+ stem:[S("2023 年用電 2700 億度，2024~2030 "),S("每年比前一年多 2.5%","key"),S("。"),S("2030 年用電","target"),S("為多少億度？")],
+ ask:"用式子表示 2030 年的用電量。",
+ keys:"「每年增加前一年的 2.5%」＝每年 ×1.025（等比，不是等差）。",
+ plain:"每年變成前一年的 1.025 倍，數一數從 2023 到 2030 乘了幾次。",
+ calc:["每年 ×(1+2.5%) = ×1.025","2023 → 2030 共 7 年","= 2700×(1.025)⁷"],
+ opts:{A:"2700×(1.025)⁷",B:"2700×(1.025)⁸",C:"2700+7×2700×0.025",D:"2700+8×2700×0.025"},ans:"A",
+ why:"每年乘 1.025，2023 到 2030 共 7 次，故 2700×(1.025)⁷。",
+ traps:{B:"次方多算一次（8 次）。",C:"把「每年固定加同一個量」當等差。",D:"等差且次數又錯。"},
+ point:"「每年增加前一年的 x%」＝等比，每年 ×(1+x%)。年數＝2030−2023=7 次方，別多也別少。"},
+
+{id:18,label:"18",type:"mc",tag:"圓+菱形・中",
+ stem:[S("圓O與菱形ABCD，A、B、D 在圓上、"),S("C 在圓內","key"),S("、O 在 AC 上。半徑13、BD=24。"),S("CO","target"),S("=？")],
+ fig:`<svg class="fig" width="180" height="180" viewBox="0 0 180 180"><circle cx="90" cy="95" r="70" fill="#fffdf8" stroke="#20201D" stroke-width="1.4"/><g fill="none" stroke="#20201D" stroke-width="1.4"><polygon points="90,30 20,95 90,140 160,95"/><line x1="90" y1="30" x2="90" y2="140"/><line x1="20" y1="95" x2="160" y2="95"/></g><circle cx="90" cy="100" r="2.5" fill="#B02525"/><g font-size="12"><text x="86" y="26">A</text><text x="8" y="99">B</text><text x="164" y="99">D</text><text x="86" y="155">C</text><text x="95" y="98" fill="#B02525">O</text></g></svg>`,
+ ask:"求 CO 的長度。",
+ keys:"菱形對角線互相垂直平分；半徑都是 13（等距）；「C 在圓內」定 O 的方向。",
+ plain:"設座標，用半徑=13 把 O 的位置解出來，注意 C 要在圓內側。",
+ calc:["對角線交點 M，BM=MD=12，AC⊥BD","OB=13：OM²+12²=13² → OM=5","OA=13、C 在圓內 → O 在 M 靠 A 那側，A(0,8)、C(0,−8)、O(0,−5)","CO = |−8−(−5)| = 3"],
+ opts:{A:"2",B:"3",C:"4",D:"5"},ans:"B",
+ why:"菱形對角線垂直平分，BM=12，OB=13→OM=5；用 OA=13 與「C 在圓內」定位，得 CO=3。",
+ traps:{A:"OM 算錯。",C:"座標設定錯。",D:"沒用「C 在圓內」，把 O 放錯邊算成 23 系列的錯值。"},
+ point:"菱形＝對角線垂直平分。半徑都是13可當「等距」用。「C 在圓內」這句是關鍵，決定 O 在哪一邊。"},
+
+{id:19,label:"19",type:"mc",tag:"圓弧+長方形・中",
+ stem:[S("圓上A、B、C、D，弧 AB=87°、BC=91°、CD=88°、AD=94°。"),S("找 E、F 使 ABEF 為長方形，E、F 在哪段弧","target"),S("？")],
+ fig:`<svg class="fig" width="180" height="180" viewBox="0 0 180 180"><circle cx="90" cy="90" r="72" fill="#fffdf8" stroke="#20201D" stroke-width="1.4"/><g fill="#20201D"><circle cx="162" cy="90" r="3"/><circle cx="94" cy="18" r="3"/><circle cx="18" cy="88" r="3"/><circle cx="86" cy="162" r="3"/></g><g font-size="12"><text x="166" y="90">A</text><text x="92" y="14">B</text><text x="6" y="90">C</text><text x="82" y="176">D</text></g></svg>`,
+ ask:"E、F 分別落在哪一段弧上，才能讓 ABEF 是長方形。",
+ keys:"長方形內接圓 → 兩條對角線都是「直徑」，每個頂點的對面差 180°。",
+ plain:"E 是 A 的正對面（差半圈），F 是 B 的正對面，把弧累加找位置。",
+ calc:["累加定位：A=0°、B=87°、C=178°、D=266°","E 與 A 對徑 → 180° → 落在 C(178)~D(266) → 弧 CD","F 與 B 對徑 → 267° → 落在 D(266)~A → 弧 AD"],
+ opts:{A:"E在BC, F在CD",B:"E在BC, F在AD",C:"E在CD, F在CD",D:"E在CD, F在AD"},ans:"D",
+ why:"長方形對角線皆為直徑，E 與 A 相差 180°落在弧 CD，F 與 B 相差 180°落在弧 AD。",
+ traps:{A:"沒用對角線=直徑。",B:"E 位置算錯。",C:"F 位置算錯。"},
+ point:"長方形內接圓的招牌性質：兩條對角線都是「直徑」。所以每個頂點的對面點正好差半圈 180°。"},
+
+{id:20,label:"20",type:"mc",tag:"因數・中",
+ stem:[S("M 除自己外最大因數是 2²×11；N 除自己外最大因數是 3×13。"),S("甲：8 一定是 M 因數；乙：9 一定是 N 因數。"),S("誰正確","target"),S("？")],
+ ask:"判斷甲、乙的說法誰對誰錯。",
+ keys:"「除自己外最大的因數」＝原數 ÷ 最小質因數。要問這個原數唯不唯一。",
+ plain:"反推原數：原數＝最大真因數 × 最小質因數，再檢查 8、9 一定整除嗎。",
+ calc:["最大真因數 = 原數 ÷ 最小質因數 → M=44×最小質因數","最小質因數只能是 2 → M=88=2³×11 → 8|88 ✓（甲對）","N=39×最小質因數，可能 ×2=78 或 ×3=117","N=78 時 9∤78 → 乙不一定成立（乙錯）"],
+ opts:{A:"甲乙皆正確",B:"甲乙皆錯誤",C:"甲正確乙錯誤",D:"甲錯誤乙正確"},ans:"C",
+ why:"M 只能是 88，8 一定整除→甲對；N 可能是 78 或 117，78 不被 9 整除→乙不一定對，乙錯。",
+ traps:{A:"沒發現 N 有兩種可能。",B:"連 M 也判錯。",D:"把甲乙判反。"},
+ point:"「除自己外最大的因數」＝原數 ÷ 最小質因數。反推時要問「這個原數唯一嗎？」M 唯一(88)、N 不唯一(78或117)，所以乙不一定成立。"},
+
+{id:21,label:"21",type:"mc",tag:"相似・難",hard:true,
+ stem:[S("△ABC 與 △ADE，"),S("∠D=∠DEA=∠EAC=∠C=65°","key"),S("，E 在 AB 上，F 在 BC 上，AF 交直線 DE 於 P。BF=5、FC=8、BE=6。"),S("AP:AF","target"),S("=？")],
+ fig:`<svg class="fig" width="240" height="160" viewBox="0 0 240 160"><g fill="none" stroke="#20201D" stroke-width="1.4"><polygon points="180,20 40,140 220,140"/><polygon points="180,20 60,55 90,95" stroke="#5A5852"/><line x1="180" y1="20" x2="130" y2="140"/></g><g font-size="11"><text x="182" y="18">A</text><text x="30" y="146">B</text><text x="224" y="146">C</text><text x="50" y="52">D</text><text x="90" y="100">E</text><text x="128" y="153">F</text></g></svg>`,
+ ask:"求 AP 與 AF 的長度比（偏難）。",
+ keys:"兩組相等的角：∠EAC=∠C（等腰）、∠AED=∠EAC（平行）。",
+ plain:"角相等暗示等腰 AB=BC，還有 DE∥AC；平行線把 AF 截成固定比例。",
+ calc:["E 在 AB 上 → ∠BAC=∠EAC=65=∠C → △ABC 等腰 AB=BC=5+8=13","AE=AB−BE=13−6=7","∠AED=∠EAC=65° → DE ∥ AC","AF 被 DE∥AC 所截，依比例 AP:AF = AE:AB = 7:8"],
+ opts:{A:"4:5",B:"5:6",C:"6:7",D:"7:8"},ans:"D",
+ why:"由角相等得 △ABC 等腰 AB=BC=13、AE=7，且 DE∥AC；平行線截 AF 得 AP:AF=AE:AB=7:8。",
+ traps:{A:"比例基準取錯。",B:"AE 算錯。",C:"沒看出等腰。"},
+ point:"兩個「相等的角」常在暗示：等腰（同一三角形內）或平行（不同線上的同位/內錯角）。DE∥AC 一出來，比例就跟著出來。"},
+
+{id:22,label:"22",type:"mc",tag:"作圖判斷・中",
+ stem:[S("平行四邊形ABCD，AB=20、AD=21。要找 P："),S("到BC=到AD 且 到AB=到CD","key"),S("。甲：連AC、BD交點；乙：作∠C、∠D角平分線交點。"),S("誰正確","target"),S("？")],
+ fig:`<svg class="fig" width="230" height="120" viewBox="0 0 230 120"><g fill="none" stroke="#20201D" stroke-width="1.5"><polygon points="30,20 170,20 200,100 60,100"/></g><g font-size="12"><text x="22" y="18">A</text><text x="172" y="18">D</text><text x="204" y="104">C</text><text x="50" y="104">B</text></g></svg>`,
+ ask:"甲、乙兩種作法誰能找到正確的 P。",
+ keys:"目標：到兩組「平行對邊」都等距。要分清是「對邊」還是「鄰邊」。",
+ plain:"要離兩組平行對邊都一樣遠 → 就是平行四邊形正中心。看誰得到中心。",
+ calc:["BC∥AD、AB∥CD（兩組對邊）→ 等距點在正中央","甲：對角線交點 = 中心 ✓（到每組對邊都等距）","乙：∠C、∠D 角平分線交點 → 到 BC=CD=AD 等距，但那是『鄰邊』","此點到 AB ≠ 到 CD → 第二個條件不成立 → 乙錯"],
+ opts:{A:"甲乙皆正確",B:"甲乙皆錯誤",C:"甲正確乙錯誤",D:"甲錯誤乙正確"},ans:"C",
+ why:"對角線交點是中心，到每組平行對邊皆等距，甲對；角平分線給的是「到相鄰兩邊」等距，非中心，乙錯。",
+ traps:{A:"直覺以為角平分線就對。",B:"連甲也判錯。",D:"判反。"},
+ point:"「到兩條平行對邊等距」＝走中線＝對角線交點(中心)。角平分線給的是「到相鄰兩邊等距」，方向不對。看清楚是「對邊」還是「鄰邊」。"},
+
+{id:23,label:"23",type:"mc",tag:"閱讀+不等式・題組",
+ stem:[S("時速錶 "),S("V指≥V實，且 V指−V實 ≤ V實/10 +4","key"),S("。指示速率=120，"),S("實際速率最小、最大各多少","target"),S("？（最小無條件進入、最大無條件捨去到個位）")],
+ ask:"指示 120 時，實際速率的最小值與最大值。",
+ keys:"兩個限制：① V實≤V指=120 ② 把 120 代進不等式解下限。",
+ plain:"上限是 120（因為指示不小於實際）；下限把 120 代不等式解出來。",
+ calc:["上限：V實 ≤ V指 = 120","下限：120−V實 ≤ V實/10+4","116 ≤ 11V實/10 → V實 ≥ 105.45…","最小(無條件進入)=106；最大(無條件捨去)=120"],
+ opts:{A:"最小105 最大120",B:"最小106 最大120",C:"最小120 最大136",D:"最小120 最大137"},ans:"B",
+ why:"由 V指≥V實 得上限 120；代入不等式得 V實≥105.45…，無條件進入為 106，最大無條件捨去為 120。",
+ traps:{A:"進入/捨去用反（取 105）。",C:"把方向弄反，以為指示≤實際。",D:"上限也弄反。"},
+ point:"長文題先抓「兩個限制式」：一個是 V指≥V實，一個是那條不等式。代 120 解範圍，最後看清「無條件進入(往上)」和「無條件捨去(往下)」。"},
+
+{id:24,label:"24",type:"mc",tag:"單位換算・題組",
+ stem:[S("輪胎轉速 x 圈/分、"),S("周長200公分","key"),S("。實際速率 y（公里/小時），"),S("y 與 x 的關係","target"),S("？")],
+ ask:"寫出 y（公里/小時）和 x（圈/分）的關係式。",
+ keys:"速率=轉速×周長；重點在把單位全換成「公里/小時」。",
+ plain:"每分鐘走 x×200 公分，再一路換成公里、換成每小時。",
+ calc:["每分鐘：x×200 = 200x 公分","×60 → 每小時 12000x 公分","÷100000 → 公里：0.12x","y = 0.12x"],
+ opts:{A:"y=0.002x",B:"y=0.12x",C:"y=200x",D:"y=12000x"},ans:"B",
+ why:"每分 200x 公分，換成每小時 ×60=12000x 公分，再 ÷100000 換成公里得 0.12x。",
+ traps:{A:"換算比例弄反。",C:"完全沒換單位。",D:"只換到公分/小時，忘了換公里。"},
+ point:"「換單位」是這種題的陷阱。分→小時 ×60、公分→公里 ÷100000，一步一步換，別跳步。"},
+
+{id:25,label:"25",type:"mc",tag:"閱讀推理・題組",
+ stem:[S("原本指示=實際。甲：儀器測的轉速偏高(周長設定不變)；乙：換小周長輪胎(儀器仍用舊周長)。兩車指示都60。"),S("實際 p、q 與 60 的關係","target"),S("？")],
+ ask:"甲、乙兩車的實際速率 p、q，和 60 比是大是小。",
+ keys:"指示=「測到的轉速×設定周長」；實際=「真轉速×真周長」。比對哪個被高估。",
+ plain:"兩個公式並排：指示都被撐到60。哪個因素被高估，實際就比60小。",
+ calc:["甲：測轉速>真轉速，周長同 → 指示=測轉速×周長=60 > 真轉速×周長=實際 → p<60","乙：真周長<設定周長 → 指示=真轉速×設定周長=60 > 真轉速×真周長=實際 → q<60","p<60、q<60"],
+ opts:{A:"p>60, q>60",B:"p>60, q<60",C:"p<60, q>60",D:"p<60, q<60"},ans:"D",
+ why:"甲的轉速被高估、乙的周長被高估，兩者的指示都比真實速率大，故 p<60、q<60。",
+ traps:{A:"方向全判反。",B:"甲判反。",C:"乙判反。"},
+ point:"兩個公式並排看：指示用「測到的轉速×設定周長」，實際用「真轉速×真周長」。哪個因素被高估，實際就比指示小。兩台都<60。"},
+
+/* ---------- 非選擇題 ---------- */
+{id:26,label:"非1",type:"free",tag:"數列・申論",
+ stem:[S("400公尺/圈，週一、四練。第1週一 5圈；"),S("每週四=當週一+2圈；下週一=上週四；超過15公里就固定","key"),S("。"),S("(1)第2週四幾圈？ (2)最早第幾週週幾超過15公里？","target")],
+ ask:"(1) 第2週星期四的訓練圈數。(2) 最早哪一週的哪一天，當日距離超過15公里。",
+ keys:"排出每天圈數的規律（等差）；15公里＝37.5圈，圈數都是奇數。",
+ plain:"先把前幾天的圈數寫出來找規律，再把15公里換成圈數門檻。",
+ calc:["(1) W1一5、W1四7 → W2一7、W2四9 → 第2週週四 = 9 圈","(2) 週一=2k+3、週四=2k+5，全是奇數","15公里=15000m=37.5圈，要超過需 ≥38，但圈數是奇數 → 從37跳到39","37圈=14800m 未超過；39圈=15600m 超過","39=2k+5 → k=17 → 第17週 星期四"],
+ answerText:"(1) 9 圈　(2) 第 17 週 星期四",
+ why:"(1) 逐週推：第2週四=9圈。(2) 圈數皆奇數，會從37(14800m)直接跳到39(15600m)才超過15000m，39圈出現在第17週週四。",
+ traps:{"常見錯 1":"把15公里換成圈數時忘了 ÷400，或誤用整數 37 就算超過。",
+        "常見錯 2":"沒發現圈數都是奇數，硬找「38圈」那天（根本不存在）。",
+        "常見錯 3":"週一、週四的規律接錯（下週一=上週四）。"},
+ point:"申論數列題→先寫前幾項找規律(等差)，把「15公里」換成圈數門檻(37.5圈)。注意圈數都是奇數，會跳過38直接到39。"},
+
+{id:27,label:"非2",type:"free",tag:"幾何+根式・申論",hard:true,
+ stem:[S("三個相同五邊形拼成Y字沙發。AB=90、BC=AE=130、CD=DE、∠A=∠B=90°、"),S("D是中心","key"),S("。"),S("(1)∠CDE=？ (2)正六邊形地毯中心對齊D、AB平行地毯一邊且至少距50，求最小邊長(根式)","target")],
+ fig:`<svg class="fig" width="220" height="200" viewBox="0 0 220 200"><polygon points="110,10 200,60 175,130 110,150 45,130 20,60" fill="none" stroke="#c98a2a" stroke-width="1.4"/><g fill="#cbd8ea" stroke="#1E5FB4" stroke-width="1.2"><polygon points="110,95 130,105 128,140 92,140 90,105"/><polygon points="92,140 128,140 128,175 92,175"/></g><g fill="#cbd8ea" stroke="#1E5FB4" stroke-width="1.2"><polygon points="110,95 92,105 60,80 78,52"/><polygon points="110,95 128,105 160,80 142,52"/></g><g font-size="11" fill="#164a8f"><text x="112" y="93">D</text><text x="80" y="105">E</text><text x="130" y="105">C</text><text x="86" y="175">A</text><text x="130" y="175">B</text></g></svg>`,
+ ask:"(1) ∠CDE 的度數。(2) 正六邊形地毯的最小邊長（用根式表示）。",
+ keys:"三個相同五邊形繞中心D一圈；至少距50 → 轉成「邊心距 − 中心到AB距離 ≥ 50」。",
+ plain:"(1)三塊一樣的繞一圈填滿360°。(2)算D到外緣AB的距離，地毯邊要再遠50，用正六邊形邊心距。",
+ calc:["(1) 三個相同∠CDE 繞 D 填滿一圈 → 3×∠CDE=360° → ∠CDE=120°","(2) 設 A(−45,0)、B(45,0)、E(−45,130)、C(45,130)","由 ∠CDE=120° 解得 D 到 AB 距離 = 130−15√3","正六邊形邊心距(中心到邊)= (√3/2)×邊長 s","邊心距 − (D到AB) ≥ 50","(√3/2)s −(130−15√3) ≥ 50 → (√3/2)s ≥ 180−15√3","s ≥ (360−30√3)/√3 = 120√3 − 30","最小邊長 = (120√3 − 30) 公分"],
+ answerText:"(1) ∠CDE = 120°　(2) 最小邊長 =（120√3 − 30）公分",
+ why:"(1) 三個相同五邊形繞中心，3×∠CDE=360°→120°。(2) 由對稱與∠CDE=120°算出中心D到外緣AB為(130−15√3)；正六邊形邊心距(√3/2)s要比它再大50，解不等式得 s≥120√3−30。",
+ traps:{"常見錯 1":"(1) 沒看出三塊繞一圈=360°，硬用五邊形內角湊。",
+        "常見錯 2":"(2) 用「外接圓半徑」而不是「邊心距(內切圓半徑)」去對『到邊的距離』。",
+        "常見錯 3":"忘了『至少距50』是不等式，或把 D 到 AB 的距離算錯。"},
+ point:"對稱圖形先用「繞一圈=360°」秒殺角度。地毯題把「至少距50」翻成不等式：正六邊形邊心距 − 中心到AB距離 ≥ 50，解出邊長。"}
+];
+
+/* table for Q6 */
+const Q6TABLE=`<table class="qt"><tr><th></th><th>良級</th><th>優級</th><th>特級</th><th>合計</th></tr>
+<tr><th>小果</th><td>50</td><td>180</td><td>270</td><td>500</td></tr>
+<tr><th>中果</th><td>20</td><td>100</td><td>80</td><td>200</td></tr>
+<tr><th>大果</th><td>10</td><td>40</td><td>50</td><td>100</td></tr>
+<tr><th>合計</th><td>80</td><td>320</td><td>400</td><td>800</td></tr></table><div style="font-size:.78rem;color:#5A5852;text-align:right">（單位：公斤）</div>`;
+
+/* ============ state ============ */
+const state={cur:0, results:{}}; // results[id] = 'correct'|'wrong'
+const stepState={}; // per question step reveal
+
+/* ============ render nav ============ */
+const navEl=document.getElementById('nav');
+function renderNav(){
+  navEl.innerHTML='';
+  Q.forEach((q,i)=>{
+    const b=document.createElement('button');
+    b.textContent=q.label;
+    if(q.type==='free')b.classList.add('wide');
+    if(i===state.cur)b.classList.add('current');
+    const r=state.results[q.id];
+    if(r==='correct')b.classList.add('correct');
+    else if(r==='wrong')b.classList.add('wrong');
+    b.onclick=()=>{state.cur=i;renderNav();renderQ();window.scrollTo({top:document.querySelector('main').offsetTop-70,behavior:'smooth'});};
+    navEl.appendChild(b);
+  });
+  const tool=document.createElement('div');tool.className='navtool';
+  const nb=document.createElement('button');nb.innerHTML='📓 打開錯題本';nb.onclick=openNotebook;
+  tool.appendChild(nb);
+  navEl.appendChild(tool);
+  // progress
+  const done=Object.keys(state.results).length;
+  document.getElementById('pfill').style.width=(done/Q.length*100)+'%';
+  const correct=Object.values(state.results).filter(x=>x==='correct').length;
+  document.getElementById('plabel').textContent=`完成 ${done} / ${Q.length}　·　答對 ${correct}`;
+}
+
+/* ============ render question ============ */
+function esc(s){return s;}
+function renderQ(){
+  const q=Q[state.cur];
+  if(!stepState[q.id])stepState[q.id]={s:0}; // steps unlocked so far
+  const st=stepState[q.id];
+  const stage=document.getElementById('stage');
+
+  const stemHTML=q.stem.map(sg=>`<span class="seg ${sg.r}">${sg.t}</span>`).join('');
+  const revClass = 'reveal-'+Math.min(st.s,2>=1?(st.s>=1?st.s>=2?2:1:0):0);
+  const examReveal = st.s>=2?'reveal-1 reveal-2':(st.s>=1?'reveal-1':'');
+
+  let figHTML = q.fig||'';
+  let tableHTML = q.table?Q6TABLE:'';
+
+  let optsHTML='';
+  const locked = state.results[q.id]!==undefined;
+  if(q.type==='mc'){
+    optsHTML='<div class="opts">'+Object.entries(q.opts).map(([k,v])=>{
+      let cls='opt';
+      if(locked){cls+=' locked';
+        if(k===q.ans)cls+=' is-answer';
+        if(state.picked&&state.picked[q.id]===k){cls+= (k===q.ans?' chosen-correct':' chosen-wrong');}
+      }
+      return `<button class="${cls}" data-k="${k}" ${locked?'':''}><span class="lab">${k}</span><span>${v}</span></button>`;
+    }).join('')+'</div>';
+  }else{
+    optsHTML = locked
+      ? `<div class="free-reveal"><div class="opt is-answer locked" style="display:block"><b style="color:var(--ok)">參考答案：</b>${q.answerText}</div></div>`
+      : `<div class="free-reveal"><button class="free-btn" id="freeBtn">✍️ 我算完了，看參考答案與檢討</button></div>`;
+  }
+
+  stage.innerHTML=`
+   <div class="qcard">
+     <div class="q-head">
+       <span class="q-badge ${q.type==='free'?'free':''}">${q.type==='free'?'非選 '+q.label.replace('非',''):'第 '+q.label+' 題'}</span>
+       <span class="q-tag ${q.hard?'hard':''}">${q.tag}</span>
+     </div>
+     <div class="exam ${examReveal}" id="exam">${stemHTML}${tableHTML}${figHTML}</div>
+
+     <div class="sop-run">
+       <div class="steps-row">
+         <button class="sbtn ${st.s>=1?'done':''}" data-step="1"><span class="n">①</span>找問號</button>
+         <button class="sbtn ${st.s>=2?'done':''}" data-step="2" ${st.s>=1?'':'disabled'}><span class="n">②</span>圈關鍵字</button>
+         <button class="sbtn ${st.s>=3?'done':''}" data-step="3" ${st.s>=2?'':'disabled'}><span class="n">③</span>換句話說</button>
+         <button class="sbtn ${st.s>=4?'done':''}" data-step="4" ${st.s>=3?'':'disabled'}><span class="n">④</span>動手算</button>
+       </div>
+
+       <div class="reveal-box ${st.s>=1?'show':''}">
+         <div class="rb-label">🖊️ 紅筆 ① — 這題到底在問什麼</div>
+         <div class="rb-body">${q.ask}</div>
+       </div>
+       <div class="reveal-box ${st.s>=2?'show':''}">
+         <div class="rb-label">🖊️ 紅筆 ② — 圈出來的關鍵字 / 條件</div>
+         <div class="rb-body">${q.keys}${q.note?`<div style="margin-top:6px;color:#a4701f;font-size:.9rem">📌 ${q.note}</div>`:''}</div>
+       </div>
+       <div class="reveal-box plain ${st.s>=3?'show':''}">
+         <div class="rb-label">🖊️ ③ — 換句話說（用自己的一句話）</div>
+         <div class="rb-body">${q.plain}</div>
+       </div>
+       <div class="reveal-box calc ${st.s>=4?'show':''}">
+         <div class="rb-label">🖊️ ④ — 動手算</div>
+         <ol>${q.calc.map(c=>`<li>${c}</li>`).join('')}</ol>
+       </div>
+     </div>
+
+     ${optsHTML}
+
+     <div class="review ${locked?'show':''}" id="review">
+       <div class="review-head">
+         <span class="pen">🖊️</span><h3>藍筆時間 — 檢討比作答重要</h3>
+         <span class="verdict" id="verdict"></span>
+       </div>
+       <div class="review-body">
+         <div class="rv-block"><div class="rv-title"><span class="bar"></span>正解</div>
+           <div class="rv-text correct-answer">${q.type==='mc'?`正確答案是 <b>(${q.ans}) ${q.opts[q.ans]}</b>`:`<b>${q.answerText}</b>`}</div>
+           <div class="rv-text" style="margin-top:4px;color:var(--ink-soft)">${q.why}</div></div>
+         <div class="rv-block"><div class="rv-title"><span class="bar"></span>${q.type==='mc'?'陷阱：其他選項錯在哪':'常見錯誤 / 陷阱'}</div>
+           <div class="traps">${Object.entries(q.traps).map(([k,v])=>`<div class="trap"><span class="tl">${k}</span><span>${v}</span></div>`).join('')}</div></div>
+         <div class="rv-block"><div class="rv-title"><span class="bar"></span>一句話重點</div>
+           <div class="point-box"><span class="star">★</span><span class="pt">${q.point}</span></div></div>
+       </div>
+     </div>
+
+     <div class="qfoot">
+       <button id="prevBtn" ${state.cur===0?'disabled':''}>← 上一題</button>
+       <button id="nextBtn" class="primary" ${state.cur===Q.length-1?'disabled':''}>下一題 →</button>
+     </div>
+   </div>`;
+
+  // wire step buttons
+  stage.querySelectorAll('.sbtn').forEach(btn=>{
+    btn.onclick=()=>{
+      const s=+btn.dataset.step;
+      if(s>st.s+ (st.s>=s?0:1) ){} // safety
+      if(s<=st.s+1){ st.s=Math.max(st.s,s); renderQ(); }
+    };
+  });
+  // wire options
+  if(q.type==='mc'&&!locked){
+    stage.querySelectorAll('.opt').forEach(o=>{
+      o.onclick=()=>pickMC(q,o.dataset.k);
+    });
+  }
+  if(q.type==='free'&&!locked){
+    const fb=stage.querySelector('#freeBtn');
+    if(fb)fb.onclick=()=>revealFree(q);
+  }
+  // verdict text
+  if(locked){
+    const v=document.getElementById('verdict');
+    const r=state.results[q.id];
+    if(q.type==='free'){v.textContent='對照參考解';v.style.background='rgba(255,255,255,.2)';}
+    else if(r==='correct'){v.textContent='✓ 答對了';v.style.background='rgba(46,125,82,.9)';}
+    else{v.textContent='寫錯了，正好檢討';v.style.background='rgba(210,58,58,.9)';}
+  }
+  // nav buttons
+  const pv=document.getElementById('prevBtn'),nx=document.getElementById('nextBtn');
+  if(pv)pv.onclick=()=>{if(state.cur>0){state.cur--;renderNav();renderQ();scrollTop();}};
+  if(nx)nx.onclick=()=>{if(state.cur<Q.length-1){state.cur++;renderNav();renderQ();scrollTop();}};
+}
+function scrollTop(){window.scrollTo({top:document.querySelector('main').offsetTop-70,behavior:'smooth'});}
+
+function pickMC(q,k){
+  if(!state.picked)state.picked={};
+  state.picked[q.id]=k;
+  state.results[q.id]= (k===q.ans)?'correct':'wrong';
+  renderNav();renderQ();
+  setTimeout(()=>{const r=document.getElementById('review');if(r)r.scrollIntoView({behavior:'smooth',block:'center'});},120);
+}
+function revealFree(q){
+  state.results[q.id]='review';
+  renderNav();renderQ();
+  setTimeout(()=>{const r=document.getElementById('review');if(r)r.scrollIntoView({behavior:'smooth',block:'center'});},120);
+}
+
+/* ============ notebook ============ */
+function openNotebook(){
+  const body=document.getElementById('nbBody');
+  const wrongIds=Object.entries(state.results).filter(([id,r])=>r==='wrong').map(([id])=>+id);
+  if(wrongIds.length===0){
+    body.innerHTML=`<div class="nb-empty"><div class="big">目前沒有錯題 👍</div>寫錯的題目會自動收進這裡，方便用藍筆重新檢討。<br>先去練幾題吧！</div>`;
+  }else{
+    body.innerHTML=wrongIds.map(id=>{
+      const q=Q.find(x=>x.id===id);
+      return `<div class="nb-item" data-id="${id}"><div class="nbq">第 ${q.label} 題　<span style="color:var(--ink-soft);font-weight:400">${q.tag}</span></div><div class="nbp">🖊️ 重點：${q.point}</div></div>`;
+    }).join('');
+    body.querySelectorAll('.nb-item').forEach(it=>{
+      it.onclick=()=>{const id=+it.dataset.id;state.cur=Q.findIndex(x=>x.id===id);closeNotebook();renderNav();renderQ();scrollTop();};
+    });
+  }
+  document.getElementById('overlay').classList.add('show');
+}
+function closeNotebook(){document.getElementById('overlay').classList.remove('show');}
+document.getElementById('overlay').addEventListener('click',e=>{if(e.target.id==='overlay')closeNotebook();});
+
+/* ============ init ============ */
+renderNav();renderQ();
+</script>
+</body>
+</html>
